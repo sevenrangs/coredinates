@@ -1,0 +1,10 @@
+# Uploaded user files (keep directory placeholder)
+uploads/*
+!uploads/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

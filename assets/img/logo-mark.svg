@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" fill="none">
+  <!-- Minimalist Neo-Brutalism Geometric Coordinate Marker + Crosshair + Spatial Grid -->
+  <rect x="2" y="2" width="32" height="32" rx="2" fill="#F5D547" stroke="#171717" stroke-width="2.4"/>
+  <!-- Spatial grid hairlines -->
+  <path d="M12 2V34M24 2V34M2 12H34M2 24H34" stroke="#171717" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Crosshair ticks -->
+  <path d="M18 5V10M18 26V31M5 18H10M26 18H31" stroke="#171717" stroke-width="2.2" stroke-linecap="square"/>
+  <!-- Coordinate target reticle -->
+  <circle cx="18" cy="18" r="8" stroke="#171717" stroke-width="2.2" fill="#FFFFFF"/>
+  <!-- Geometric marker center -->
+  <rect x="15" y="15" width="6" height="6" fill="#171717"/>
+</svg>
