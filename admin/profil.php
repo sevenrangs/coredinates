@@ -22,6 +22,7 @@ if (!$user) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_write_permission('profil.php');
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         set_flash('danger', 'Token keamanan (CSRF) tidak valid.');
         header('Location: profil.php');
@@ -69,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['admin_nama'] = $namaLengkap;
             $_SESSION['admin_foto'] = $fotoFilename;
+            tps_persist_cookie_session();
 
             set_flash('success', 'Profil berhasil diperbarui dan tampil pada halaman Beranda.');
         }
@@ -123,12 +125,13 @@ require_once __DIR__ . '/../includes/sidebar.php';
       <form method="POST" action="profil.php" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_profile">
+        <?php $roAttr = is_admin_readonly() ? 'disabled' : ''; ?>
 
         <div class="d-flex flex-wrap align-items-center gap-4 mb-4 p-3 tps-surface-subtle">
           <img src="<?= e($photoUrl) ?>" alt="Foto Profil" class="profile-avatar">
           <div class="flex-grow-1">
             <label for="foto" class="form-label mb-1">Foto Profil</label>
-            <input type="file" class="form-control form-control-sm" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <input type="file" class="form-control form-control-sm" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" <?= $roAttr ?>>
             <div class="form-text">Format JPG, JPEG, PNG, atau WebP. Maksimal 2 MB.</div>
           </div>
         </div>
@@ -136,28 +139,30 @@ require_once __DIR__ . '/../includes/sidebar.php';
         <div class="row g-3">
           <div class="col-12">
             <label for="nama_lengkap" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" value="<?= e($user['nama_lengkap']) ?>" maxlength="100" required>
+            <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" value="<?= e($user['nama_lengkap']) ?>" maxlength="100" required <?= $roAttr ?>>
           </div>
           <div class="col-md-5">
             <label for="nim" class="form-label">NIM <span class="text-danger">*</span></label>
-            <input type="text" class="form-control tabular-nums" id="nim" name="nim" value="<?= e($user['nim']) ?>" maxlength="30" required>
+            <input type="text" class="form-control tabular-nums" id="nim" name="nim" value="<?= e($user['nim']) ?>" maxlength="30" required <?= $roAttr ?>>
           </div>
           <div class="col-md-7">
             <label for="prodi" class="form-label">Program Studi <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="prodi" name="prodi" value="<?= e($user['prodi']) ?>" maxlength="100" required>
+            <input type="text" class="form-control" id="prodi" name="prodi" value="<?= e($user['prodi']) ?>" maxlength="100" required <?= $roAttr ?>>
           </div>
           <div class="col-12">
             <label for="bio" class="form-label">Deskripsi Singkat</label>
-            <textarea class="form-control" id="bio" name="bio" rows="4"><?= e($user['bio']) ?></textarea>
+            <textarea class="form-control" id="bio" name="bio" rows="4" <?= $roAttr ?>><?= e($user['bio']) ?></textarea>
           </div>
         </div>
 
-        <div class="mt-4 pt-3 d-flex justify-content-end" style="border-top: 2px solid var(--tps-black);">
-          <button type="submit" class="btn btn-tps-primary px-4">
-            <i data-lucide="check" class="icon-sm" aria-hidden="true"></i>
-            <span>Simpan Perubahan</span>
-          </button>
-        </div>
+        <?php if (can_write_data()): ?>
+          <div class="mt-4 pt-3 d-flex justify-content-end" style="border-top: 2px solid var(--tps-black);">
+            <button type="submit" class="btn btn-tps-primary px-4">
+              <i data-lucide="check" class="icon-sm" aria-hidden="true"></i>
+              <span>Simpan Perubahan</span>
+            </button>
+          </div>
+        <?php endif; ?>
       </form>
     </div>
   </div>
@@ -177,21 +182,25 @@ require_once __DIR__ . '/../includes/sidebar.php';
 
         <div class="mb-3">
           <label for="old_password" class="form-label">Password Saat Ini <span class="text-danger">*</span></label>
-          <input type="password" class="form-control" id="old_password" name="old_password" required>
+          <input type="password" class="form-control" id="old_password" name="old_password" required <?= $roAttr ?>>
         </div>
         <div class="mb-3">
           <label for="new_password" class="form-label">Password Baru (Min. 6 karakter) <span class="text-danger">*</span></label>
-          <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" required>
+          <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" required <?= $roAttr ?>>
         </div>
         <div class="mb-4">
           <label for="confirm_password" class="form-label">Konfirmasi Password Baru <span class="text-danger">*</span></label>
-          <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required>
+          <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required <?= $roAttr ?>>
         </div>
 
-        <button type="submit" class="btn btn-tps-secondary w-100">
-          <i data-lucide="key-round" class="icon-sm" aria-hidden="true"></i>
-          <span>Perbarui Password</span>
-        </button>
+        <?php if (can_write_data()): ?>
+          <button type="submit" class="btn btn-tps-secondary w-100">
+            <i data-lucide="key-round" class="icon-sm" aria-hidden="true"></i>
+            <span>Perbarui Password</span>
+          </button>
+        <?php else: ?>
+          <div class="small text-tps-muted">Pengubahan password dinonaktifkan pada akun Read-Only.</div>
+        <?php endif; ?>
       </form>
     </div>
   </div>

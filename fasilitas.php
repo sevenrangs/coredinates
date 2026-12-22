@@ -20,10 +20,11 @@ $where  = [];
 $params = [];
 
 if ($search !== '') {
-    $where[] = '(o.nama_objek LIKE :q1 OR o.alamat LIKE :q2 OR o.keterangan LIKE :q3)';
-    $params[':q1'] = '%' . $search . '%';
-    $params[':q2'] = '%' . $search . '%';
-    $params[':q3'] = '%' . $search . '%';
+    $where[] = '(LOWER(o.nama_objek) LIKE :q1 OR LOWER(COALESCE(o.alamat, \'\')) LIKE :q2 OR LOWER(COALESCE(o.keterangan, \'\')) LIKE :q3)';
+    $qLower = '%' . mb_strtolower($search, 'UTF-8') . '%';
+    $params[':q1'] = $qLower;
+    $params[':q2'] = $qLower;
+    $params[':q3'] = $qLower;
 }
 if ($katFilter > 0) {
     $where[] = 'o.kategori_id = :kategori_id';

@@ -132,6 +132,12 @@ $todayLabel = date('j') . ' ' . ($bulanId[(int)date('n')] ?? date('F')) . ' ' . 
       </div>
 
       <div class="d-flex align-items-center gap-3 flex-shrink-0">
+        <?php if (is_admin_readonly()): ?>
+          <span class="tps-tag tps-tag-blue" style="font-size:11px;padding:3px 8px;">
+            <i data-lucide="eye" class="icon-sm" aria-hidden="true"></i>
+            <span>Read-Only</span>
+          </span>
+        <?php endif; ?>
         <span class="text-tps-muted small d-none d-md-inline tabular-nums"><?= e($todayLabel) ?></span>
         <span class="d-none d-md-inline text-tps-muted">|</span>
         <a href="profil.php" class="d-flex align-items-center gap-2 text-decoration-none text-brutal">
@@ -142,6 +148,12 @@ $todayLabel = date('j') . ' ' . ($bulanId[(int)date('n')] ?? date('F')) . ' ' . 
     </header>
 
     <main class="admin-content">
+      <?php if (is_admin_readonly()): ?>
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="status">
+          <i data-lucide="shield-alert" class="icon-sm" aria-hidden="true"></i>
+          <span><strong>Mode Pengujian (Read-Only):</strong> Akun <code><?= e($adminUser['username'] ?? 'general') ?></code> hanya dapat melihat data dan peta. Seluruh operasi tambah, ubah, dan hapus dinonaktifkan.</span>
+        </div>
+      <?php endif; ?>
       <?php $flash = get_flash(); ?>
       <?php if ($flash): ?>
         <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show mb-4" role="alert">

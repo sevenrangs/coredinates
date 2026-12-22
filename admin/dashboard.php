@@ -74,12 +74,14 @@ require_once __DIR__ . '/../includes/sidebar.php';
   <div class="d-flex flex-wrap gap-2">
     <a href="peta.php" class="btn btn-tps-primary btn-sm">
       <i data-lucide="map" class="icon-sm" aria-hidden="true"></i>
-      <span>Kelola Peta</span>
+      <span><?= is_admin_readonly() ? 'Lihat Peta' : 'Kelola Peta' ?></span>
     </a>
-    <a href="fasilitas.php" class="btn btn-tps-secondary btn-sm">
-      <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
-      <span>Tambah Lokasi</span>
-    </a>
+    <?php if (can_write_data()): ?>
+      <a href="fasilitas.php" class="btn btn-tps-secondary btn-sm">
+        <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+        <span>Tambah Lokasi</span>
+      </a>
+    <?php endif; ?>
   </div>
 </div>
 

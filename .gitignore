@@ -1,6 +1,8 @@
-# Uploaded user files (keep directory placeholder)
+# Uploaded user files (keep directory placeholder & default profile photo)
 uploads/*
 !uploads/.gitkeep
+!uploads/.htaccess
+!uploads/profil_20261219070535_79bc0d7e459b.jpg
 
 # OS & Editor files
 .DS_Store

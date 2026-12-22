@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!utils) return;
 
   const csrfToken = mapEl.dataset.csrf || '';
+  const isReadOnly = mapEl.dataset.readonly === '1';
 
   const map = L.map('mapAdmin', {
     center: utils.BANJARMASIN_CENTER,
@@ -26,29 +27,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let pendingNewLayer = null;
   let suppressRemoveConfirm = false;
 
-  // Konfigurasi Leaflet-Geoman Free Toolbar
-  map.pm.setLang('id');
-  map.pm.addControls({
-    position: 'topleft',
-    drawMarker: true,
-    drawCircle: true,
-    drawPolygon: true,
-    drawPolyline: false,
-    drawRectangle: false,
-    drawCircleMarker: false,
-    drawText: false,
-    editMode: true,
-    dragMode: true,
-    cutPolygon: true,
-    removalMode: true,
-    rotateMode: false
-  });
+  // Konfigurasi Leaflet-Geoman Free Toolbar (nonaktif pada mode Read-Only)
+  if (!isReadOnly && map.pm) {
+    map.pm.setLang('id');
+    map.pm.addControls({
+      position: 'topleft',
+      drawMarker: true,
+      drawCircle: true,
+      drawPolygon: true,
+      drawPolyline: false,
+      drawRectangle: false,
+      drawCircleMarker: false,
+      drawText: false,
+      editMode: true,
+      dragMode: true,
+      cutPolygon: true,
+      removalMode: true,
+      rotateMode: false
+    });
 
-  map.pm.setGlobalOptions({
-    snappable: true,
-    snapDistance: 15,
-    allowSelfIntersection: false
-  });
+    map.pm.setGlobalOptions({
+      snappable: true,
+      snapDistance: 15,
+      allowSelfIntersection: false
+    });
+  }
 
   // Elemen DOM Modal & Form
   const modalEl = document.getElementById('objekModal');
@@ -326,10 +329,12 @@ document.addEventListener('DOMContentLoaded', () => {
       layerById.delete(Number(obj.id));
     }
 
-    const layer = utils.createLayerFromObject(obj, { isAdmin: true });
+    const layer = utils.createLayerFromObject(obj, { isAdmin: !isReadOnly });
     if (!layer) return null;
 
-    attachLayerEvents(layer);
+    if (!isReadOnly) {
+      attachLayerEvents(layer);
+    }
     editableGroup.addLayer(layer);
     layerById.set(Number(obj.id), layer);
     return layer;
@@ -392,12 +397,14 @@ document.addEventListener('DOMContentLoaded', () => {
               <button type="button" class="btn btn-tps-outline btn-tps-icon js-list-focus" style="width:28px;height:28px;" data-id="${obj.id}" title="Fokus di Peta">
                 <i data-lucide="crosshair" style="width:13px;height:13px;" aria-hidden="true"></i>
               </button>
+              ${isReadOnly ? '' : `
               <button type="button" class="btn btn-tps-info btn-tps-icon js-list-edit" style="width:28px;height:28px;" data-id="${obj.id}" title="Edit">
                 <i data-lucide="pencil" style="width:13px;height:13px;" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn btn-tps-danger btn-tps-icon js-list-delete" style="width:28px;height:28px;" data-id="${obj.id}" title="Hapus">
                 <i data-lucide="trash-2" style="width:13px;height:13px;" aria-hidden="true"></i>
               </button>
+              `}
             </div>
           </div>
         </div>

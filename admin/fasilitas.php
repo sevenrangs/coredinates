@@ -15,6 +15,7 @@ $categories    = get_all_categories($pdo);
 $kecamatanList = get_kecamatan_list();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_write_permission('fasilitas.php');
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         set_flash('danger', 'Token keamanan (CSRF) tidak valid. Silakan coba lagi.');
         header('Location: fasilitas.php');
@@ -180,10 +181,11 @@ $where  = [];
 $params = [];
 
 if ($search !== '') {
-    $where[] = '(o.nama_objek LIKE :q1 OR o.alamat LIKE :q2 OR o.keterangan LIKE :q3)';
-    $params[':q1'] = '%' . $search . '%';
-    $params[':q2'] = '%' . $search . '%';
-    $params[':q3'] = '%' . $search . '%';
+    $where[] = '(LOWER(o.nama_objek) LIKE :q1 OR LOWER(COALESCE(o.alamat, \'\')) LIKE :q2 OR LOWER(COALESCE(o.keterangan, \'\')) LIKE :q3)';
+    $qLower = '%' . mb_strtolower($search, 'UTF-8') . '%';
+    $params[':q1'] = $qLower;
+    $params[':q2'] = $qLower;
+    $params[':q3'] = $qLower;
 }
 if ($katFilter > 0) {
     $where[] = 'o.kategori_id = :kategori_id';
@@ -240,12 +242,14 @@ require_once __DIR__ . '/../includes/sidebar.php';
   <div class="d-flex flex-wrap gap-2">
     <a href="peta.php" class="btn btn-tps-secondary btn-sm">
       <i data-lucide="map" class="icon-sm" aria-hidden="true"></i>
-      <span>Gambar di Peta</span>
+      <span><?= is_admin_readonly() ? 'Lihat Peta' : 'Gambar di Peta' ?></span>
     </a>
-    <button type="button" class="btn btn-tps-primary btn-sm" id="btnTambahFasilitas">
-      <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
-      <span>Tambah Lokasi</span>
-    </button>
+    <?php if (can_write_data()): ?>
+      <button type="button" class="btn btn-tps-primary btn-sm" id="btnTambahFasilitas">
+        <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+        <span>Tambah Lokasi</span>
+      </button>
+    <?php endif; ?>
   </div>
 </div>
 
@@ -342,20 +346,22 @@ require_once __DIR__ . '/../includes/sidebar.php';
                   <a href="peta.php?focus=<?= (int)$row['id'] ?>" class="btn btn-tps-outline btn-tps-icon" title="Lihat di Peta">
                     <i data-lucide="map-pin" class="icon-sm" aria-hidden="true"></i>
                   </a>
-                  <button type="button"
-                          class="btn btn-tps-info btn-tps-icon js-edit-fasilitas"
-                          data-obj="<?= e(json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
-                          title="Edit Lokasi">
-                    <i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i>
-                  </button>
-                  <form method="POST" action="fasilitas.php" class="d-inline" onsubmit="return confirm('Hapus lokasi &quot;<?= e($row['nama_objek']) ?>&quot; secara permanen?');">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                    <button type="submit" class="btn btn-tps-danger btn-tps-icon" title="Hapus Lokasi">
-                      <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+                  <?php if (can_write_data()): ?>
+                    <button type="button"
+                            class="btn btn-tps-info btn-tps-icon js-edit-fasilitas"
+                            data-obj="<?= e(json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
+                            title="Edit Lokasi">
+                      <i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i>
                     </button>
-                  </form>
+                    <form method="POST" action="fasilitas.php" class="d-inline" onsubmit="return confirm('Hapus lokasi &quot;<?= e($row['nama_objek']) ?>&quot; secara permanen?');">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                      <button type="submit" class="btn btn-tps-danger btn-tps-icon" title="Hapus Lokasi">
+                        <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+                      </button>
+                    </form>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>
@@ -538,15 +544,18 @@ $extraScripts = [
 
       fTipe.addEventListener("change", () => updateGeoFields(fTipe.value));
 
-      document.getElementById("btnTambahFasilitas").addEventListener("click", () => {
-        form.reset();
-        fAction.value = "create";
-        fId.value = "";
-        title.textContent = "Tambah Lokasi";
-        fTipe.value = "marker";
-        updateGeoFields("marker");
-        modal.show();
-      });
+      const btnTambah = document.getElementById("btnTambahFasilitas");
+      if (btnTambah) {
+        btnTambah.addEventListener("click", () => {
+          form.reset();
+          fAction.value = "create";
+          fId.value = "";
+          title.textContent = "Tambah Lokasi";
+          fTipe.value = "marker";
+          updateGeoFields("marker");
+          modal.show();
+        });
+      }
 
       document.querySelectorAll(".js-edit-fasilitas").forEach(btn => {
         btn.addEventListener("click", () => {

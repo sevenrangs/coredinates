@@ -120,6 +120,7 @@ function set_flash(string $type, string $text): void
 {
     start_secure_session();
     $_SESSION['flash_message'] = ['type' => $type, 'text' => $text];
+    tps_persist_cookie_session();
 }
 
 function get_flash(): ?array
@@ -128,6 +129,7 @@ function get_flash(): ?array
     if (!empty($_SESSION['flash_message'])) {
         $msg = $_SESSION['flash_message'];
         unset($_SESSION['flash_message']);
+        tps_persist_cookie_session();
         return $msg;
     }
     return null;
@@ -175,7 +177,7 @@ function get_all_categories(PDO $pdo): array
             COUNT(o.id) AS jumlah_objek
         FROM kategori k
         LEFT JOIN objek_spasial o ON o.kategori_id = k.id
-        GROUP BY k.id
+        GROUP BY k.id, k.nama_kategori, k.tipe_default, k.warna_hex, k.deskripsi, k.created_at, k.updated_at
         ORDER BY k.id ASC
     ';
     return $pdo->query($sql)->fetchAll();
@@ -234,7 +236,7 @@ function get_dashboard_statistics(PDO $pdo): array
         SELECT k.id, k.nama_kategori, k.warna_hex, k.tipe_default, COUNT(o.id) AS total
         FROM kategori k
         LEFT JOIN objek_spasial o ON o.kategori_id = k.id
-        GROUP BY k.id
+        GROUP BY k.id, k.nama_kategori, k.warna_hex, k.tipe_default
         ORDER BY total DESC, k.id ASC
     ";
     $stats['per_kategori'] = $pdo->query($katSql)->fetchAll();
@@ -446,6 +448,11 @@ function ensure_geojson_column(PDO $pdo): bool
         return $checked;
     }
     try {
+        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver !== 'mysql') {
+            $checked = true;
+            return true;
+        }
         $cols = $pdo->query("SHOW COLUMNS FROM objek_spasial LIKE 'geojson'")->fetchAll();
         if (empty($cols)) {
             $pdo->exec('ALTER TABLE objek_spasial ADD COLUMN geojson LONGTEXT DEFAULT NULL AFTER koordinat_json');

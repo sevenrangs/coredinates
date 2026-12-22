@@ -27,13 +27,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMsg = 'Username dan password wajib diisi.';
     } else {
         $pdo = get_db();
-        $stmt = $pdo->prepare('SELECT id, username, password_hash, nama_lengkap, foto FROM users WHERE username = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, username, password_hash, role, nama_lengkap, foto FROM users WHERE username = ? LIMIT 1');
         $stmt->execute([$oldUsername]);
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
             login_admin($user);
-            set_flash('success', 'Login berhasil. Selamat datang, ' . $user['nama_lengkap'] . '.');
+            if (($user['role'] ?? 'admin') !== 'admin') {
+                set_flash('info', 'Login berhasil sebagai akun pengujian Read-Only (' . $user['username'] . '). Operasi CRUD dinonaktifkan.');
+            } else {
+                set_flash('success', 'Login berhasil. Selamat datang, ' . $user['nama_lengkap'] . '.');
+            }
             header('Location: admin/dashboard.php');
             exit;
         } else {

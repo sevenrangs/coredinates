@@ -12,7 +12,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'], ['POST', 'PUT'], true)) {
     send_json_response(['success' => false, 'message' => 'Metode tidak diizinkan. Gunakan POST atau PUT.'], 405);
 }
 
-require_admin_api();
+require_write_api();
 
 $input = get_request_data();
 $csrfToken = $input['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;

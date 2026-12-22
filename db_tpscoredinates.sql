@@ -27,6 +27,7 @@ CREATE TABLE `users` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `username` VARCHAR(50) NOT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(20) NOT NULL DEFAULT 'admin',
   `nama_lengkap` VARCHAR(100) NOT NULL,
   `nim` VARCHAR(30) NOT NULL,
   `prodi` VARCHAR(100) NOT NULL,
@@ -87,19 +88,31 @@ CREATE TABLE `objek_spasial` (
 
 -- ============================================================================
 -- DATA AWAL (SEED DATA)
--- Login Admin: username = admin | password = admin123
+-- Password seluruh akun disimpan dalam bentuk hash bcrypt.
 -- ============================================================================
 
-INSERT INTO `users` (`id`, `username`, `password_hash`, `nama_lengkap`, `nim`, `prodi`, `foto`, `bio`) VALUES
+INSERT INTO `users` (`id`, `username`, `password_hash`, `role`, `nama_lengkap`, `nim`, `prodi`, `foto`, `bio`) VALUES
 (
   1,
   'admin',
   '$2y$10$l7DewUC5ygypEwPIMe1xdOlaq0yx/Ze2bhl3OnBynEEOd6iynCxyK',
+  'admin',
   'Muhammad Fadhil Azkiya',
   'C050424033',
   'D4 Sistem Informasi Kota Cerdas',
   'profil_20261219070535_79bc0d7e459b.jpg',
   'Pengembang aplikasi Sistem Informasi Geografis TPScoredinates (Geospatial Waste Information System) untuk pemetaan fasilitas persampahan Kota Banjarmasin pada mata kuliah Sistem Informasi Geografis di Politeknik Negeri Banjarmasin.'
+),
+(
+  2,
+  'general',
+  '$2y$10$6QzgU/mcUv.p9pK6/kvNLeBIPOxJq9UC4V0s476vZ5vhR.5cb5SgW',
+  'viewer',
+  'Akun Pengujian (General)',
+  '-',
+  'Mode Baca Saja (Read-Only)',
+  NULL,
+  'Akun pengujian TPScoredinates dengan hak akses baca saja (tidak dapat melakukan operasi CRUD).'
 );
 
 INSERT INTO `kategori` (`id`, `nama_kategori`, `tipe_default`, `warna_hex`, `deskripsi`) VALUES

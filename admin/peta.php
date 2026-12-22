@@ -32,8 +32,12 @@ require_once __DIR__ . '/../includes/sidebar.php';
 <!-- Toolbar Header Ringkas -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3" style="border-bottom: 2px solid var(--tps-black);">
   <div class="small text-tps-muted">
-    Toolbar kiri peta: gambar <strong class="text-brutal">Marker</strong>, <strong class="text-brutal">Circle</strong> (meter), atau <strong class="text-brutal">Polygon</strong>.
-    Mode <strong class="text-brutal">Edit, Drag, Cut, dan Remove</strong> tersimpan otomatis ke database.
+    <?php if (is_admin_readonly()): ?>
+      Mode <strong class="text-brutal">Read-Only</strong>: Anda dapat menelusuri Marker, Circle, dan Polygon pada peta tanpa mengubah data.
+    <?php else: ?>
+      Toolbar kiri peta: gambar <strong class="text-brutal">Marker</strong>, <strong class="text-brutal">Circle</strong> (meter), atau <strong class="text-brutal">Polygon</strong>.
+      Mode <strong class="text-brutal">Edit, Drag, Cut, dan Remove</strong> tersimpan otomatis ke database.
+    <?php endif; ?>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="fasilitas.php" class="btn btn-tps-outline btn-sm">
@@ -57,6 +61,7 @@ require_once __DIR__ . '/../includes/sidebar.php';
     <div class="tps-map-frame">
       <div id="mapAdmin"
            data-csrf="<?= e(csrf_token()) ?>"
+           data-readonly="<?= is_admin_readonly() ? '1' : '0' ?>"
            aria-label="Editor Peta TPScoredinates"></div>
     </div>
   </div>

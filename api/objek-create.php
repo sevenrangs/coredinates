@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     send_json_response(['success' => false, 'message' => 'Metode tidak diizinkan. Gunakan POST.'], 405);
 }
 
-require_admin_api();
+require_write_api();
 
 $input = get_request_data();
 $csrfToken = $input['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
@@ -84,7 +84,8 @@ try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
-    $newId = (int)$pdo->lastInsertId();
+    $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    $newId  = (int)($driver === 'pgsql' ? $pdo->lastInsertId('objek_spasial_id_seq') : $pdo->lastInsertId());
 
     $fetchStmt = $pdo->prepare('
         SELECT

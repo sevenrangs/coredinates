@@ -43,8 +43,8 @@ try {
     }
 
     if (!empty($_GET['q'])) {
-        $q = '%' . trim((string)$_GET['q']) . '%';
-        $where[] = '(o.nama_objek LIKE :q1 OR o.alamat LIKE :q2 OR o.keterangan LIKE :q3)';
+        $q = '%' . mb_strtolower(trim((string)$_GET['q']), 'UTF-8') . '%';
+        $where[] = '(LOWER(o.nama_objek) LIKE :q1 OR LOWER(COALESCE(o.alamat, \'\')) LIKE :q2 OR LOWER(COALESCE(o.keterangan, \'\')) LIKE :q3)';
         $params[':q1'] = $q;
         $params[':q2'] = $q;
         $params[':q3'] = $q;
@@ -76,8 +76,8 @@ try {
         $sql .= ' WHERE ' . implode(' AND ', $where);
     }
 
-    // Urutkan polygon di bawah, circle di tengah, marker di atas agar mudah diklik
-    $sql .= " ORDER BY FIELD(o.tipe_geometri, 'polygon', 'circle', 'marker'), o.id ASC";
+    // Urutkan polygon di bawah, circle di tengah, marker di atas agar mudah diklik (ANSI SQL)
+    $sql .= " ORDER BY CASE o.tipe_geometri WHEN 'polygon' THEN 1 WHEN 'circle' THEN 2 WHEN 'marker' THEN 3 ELSE 4 END, o.id ASC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);

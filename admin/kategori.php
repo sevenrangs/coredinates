@@ -11,6 +11,7 @@ require_admin_login();
 $pdo = get_db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_write_permission('kategori.php');
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         set_flash('danger', 'Token keamanan (CSRF) tidak valid.');
         header('Location: kategori.php');
@@ -55,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             } catch (PDOException $e) {
-                if ((int)$e->getCode() === 23000) {
+                if (in_array((string)$e->getCode(), ['23000', '23505'], true)) {
                     set_flash('danger', 'Nama kategori "' . $nama . '" sudah digunakan. Gunakan nama lain.');
                 } else {
                     error_log('[Admin Kategori] ' . $e->getMessage());
@@ -106,10 +107,12 @@ require_once __DIR__ . '/../includes/sidebar.php';
     <div class="tps-meta-label mb-1">Klasifikasi Peta</div>
     <p class="text-tps-muted small mb-0">Atur kategori, tipe geometri default, dan warna penanda pada peta.</p>
   </div>
-  <button type="button" class="btn btn-tps-primary btn-sm" id="btnTambahKategori">
-    <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
-    <span>Tambah Kategori</span>
-  </button>
+  <?php if (can_write_data()): ?>
+    <button type="button" class="btn btn-tps-primary btn-sm" id="btnTambahKategori">
+      <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+      <span>Tambah Kategori</span>
+    </button>
+  <?php endif; ?>
 </div>
 
 <div class="tps-surface overflow-hidden">
@@ -154,27 +157,31 @@ require_once __DIR__ . '/../includes/sidebar.php';
               </td>
               <td class="small text-tps-muted" style="max-width:300px;"><?= e($cat['deskripsi'] ?: '-') ?></td>
               <td class="text-end text-nowrap">
-                <div class="d-inline-flex gap-1">
-                  <button type="button"
-                          class="btn btn-tps-info btn-sm js-edit-kategori"
-                          data-cat="<?= e(json_encode($cat, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
-                          title="Edit Kategori">
-                    <i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i>
-                    <span>Edit</span>
-                  </button>
-                  <form method="POST" action="kategori.php" class="d-inline"
-                        onsubmit="return confirm('Hapus kategori &quot;<?= e($cat['nama_kategori']) ?>&quot;?');">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                    <button type="submit"
-                            class="btn btn-tps-danger btn-sm"
-                            title="<?= (int)$cat['jumlah_objek'] > 0 ? 'Masih digunakan oleh lokasi' : 'Hapus Kategori' ?>">
-                      <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
-                      <span>Hapus</span>
+                <?php if (can_write_data()): ?>
+                  <div class="d-inline-flex gap-1">
+                    <button type="button"
+                            class="btn btn-tps-info btn-sm js-edit-kategori"
+                            data-cat="<?= e(json_encode($cat, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
+                            title="Edit Kategori">
+                      <i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i>
+                      <span>Edit</span>
                     </button>
-                  </form>
-                </div>
+                    <form method="POST" action="kategori.php" class="d-inline"
+                          onsubmit="return confirm('Hapus kategori &quot;<?= e($cat['nama_kategori']) ?>&quot;?');">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                      <button type="submit"
+                              class="btn btn-tps-danger btn-sm"
+                              title="<?= (int)$cat['jumlah_objek'] > 0 ? 'Masih digunakan oleh lokasi' : 'Hapus Kategori' ?>">
+                        <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+                        <span>Hapus</span>
+                      </button>
+                    </form>
+                  </div>
+                <?php else: ?>
+                  <span class="small text-tps-muted">Read-Only</span>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>
@@ -261,15 +268,18 @@ $extraScripts = [
         }
       });
 
-      document.getElementById("btnTambahKategori").addEventListener("click", () => {
-        form.reset();
-        kAction.value = "create";
-        kId.value = "";
-        kPicker.value = "#2855d9";
-        kText.value = "#2855d9";
-        title.textContent = "Tambah Kategori";
-        modal.show();
-      });
+      const btnTambahKat = document.getElementById("btnTambahKategori");
+      if (btnTambahKat) {
+        btnTambahKat.addEventListener("click", () => {
+          form.reset();
+          kAction.value = "create";
+          kId.value = "";
+          kPicker.value = "#2855d9";
+          kText.value = "#2855d9";
+          title.textContent = "Tambah Kategori";
+          modal.show();
+        });
+      }
 
       document.querySelectorAll(".js-edit-kategori").forEach(btn => {
         btn.addEventListener("click", () => {
