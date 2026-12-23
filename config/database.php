@@ -249,6 +249,18 @@ function ensure_users_role_and_general_account(PDO $pdo): void
             }
         }
 
+        // Sinkronisasi hash password admin dari environment variable (production Vercel)
+        $envAdminHash = getenv('ADMIN_PASSWORD_HASH');
+        if (is_string($envAdminHash) && $envAdminHash !== '' && preg_match('/^\$(2[aby]|argon2)/', $envAdminHash)) {
+            $curAdmin = $pdo->prepare('SELECT id, password_hash FROM users WHERE username = ? LIMIT 1');
+            $curAdmin->execute(['admin']);
+            $adminRow = $curAdmin->fetch();
+            if ($adminRow && ($adminRow['password_hash'] ?? '') !== $envAdminHash) {
+                $updAdmin = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+                $updAdmin->execute([$envAdminHash, (int)$adminRow['id']]);
+            }
+        }
+
         // Pastikan akun pengujian read-only `general` tersedia
         $check = $pdo->prepare('SELECT id FROM users WHERE username = ? LIMIT 1');
         $check->execute(['general']);

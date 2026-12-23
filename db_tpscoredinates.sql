@@ -95,7 +95,7 @@ INSERT INTO `users` (`id`, `username`, `password_hash`, `role`, `nama_lengkap`, 
 (
   1,
   'admin',
-  '$2y$10$l7DewUC5ygypEwPIMe1xdOlaq0yx/Ze2bhl3OnBynEEOd6iynCxyK',
+  '$2y$12$NPuuQQqLgeArfRV64.Rk/uRVu.B6VNZWNU1OtRdzJrqAPIYU7RZGu',
   'admin',
   'Muhammad Fadhil Azkiya',
   'C050424033',
